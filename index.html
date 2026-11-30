@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RubRub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#14173A;--card:#1E2250;--coin:#FFC531;--accent:#6BFF8A;--text:#fff;--muted:#B6B9DD}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px 16px 32px}
+h1{margin:0 0 4px;font-size:26px}
+.sub{margin:0 0 20px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.pack{background:var(--card);border:2px solid transparent;border-radius:16px;padding:16px 12px;color:var(--text);font:inherit;text-align:center;cursor:pointer;min-height:96px}
+.pack[aria-pressed="true"]{border-color:var(--coin)}
+.pack b{display:block;font-size:22px;color:var(--coin)}
+.pack span{color:var(--muted);font-size:15px}
+label{display:block;margin-bottom:8px;font-size:15px;color:var(--muted)}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--card);background:var(--card);color:var(--text);font:inherit;font-size:17px}
+input:focus{outline:none;border-color:var(--accent)}
+.err{color:#FF9B9B;font-size:14px;min-height:20px;margin:8px 0 16px}
+.pay{width:100%;padding:16px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:inherit;font-size:18px;font-weight:700;cursor:pointer;min-height:52px}
+.pay:disabled{opacity:.5}
+.note{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<h1>RubRub</h1>
+<p class="sub">Выбери пакет Robux</p>
+
+<div class="grid" id="grid"></div>
+
+<label for="nick">Ник в Roblox</label>
+<input id="nick" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="например, Player_123" maxlength="20">
+<div class="err" id="err" role="alert"></div>
+
+<button class="pay" id="pay" disabled>Оплатить</button>
+<p class="note">Пароль от аккаунта не нужен и не запрашивается.</p>
+
+<script>
+// Цены должны совпадать с PACKS в bot.py (бот всё равно проверяет их сам).
+const PACKS = [
+  {id:"r400",  robux:400,  stars:100},
+  {id:"r800",  robux:800,  stars:190},
+  {id:"r1700", robux:1700, stars:390},
+  {id:"r4500", robux:4500, stars:990},
+];
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+
+let selected = null;
+const grid = document.getElementById("grid");
+const nick = document.getElementById("nick");
+const pay = document.getElementById("pay");
+const err = document.getElementById("err");
+
+PACKS.forEach(p => {
+  const b = document.createElement("button");
+  b.className = "pack";
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<b>${p.robux.toLocaleString("ru-RU")}</b><span>${p.stars} ⭐</span>`;
+  b.onclick = () => {
+    selected = p;
+    grid.querySelectorAll(".pack").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    update();
+  };
+  grid.appendChild(b);
+});
+
+const NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
+function update(){
+  const v = nick.value.trim();
+  const ok = NICK_RE.test(v);
+  err.textContent = v && !ok ? "Ник: 3–20 символов, латиница, цифры и _" : "";
+  pay.disabled = !(selected && ok);
+  pay.textContent = selected ? `Оплатить ${selected.stars} ⭐` : "Оплатить";
+}
+nick.addEventListener("input", update);
+
+pay.onclick = () => {
+  tg.sendData(JSON.stringify({pack: selected.id, nick: nick.value.trim()}));
+};
+</script>
+</body>
+</html>
