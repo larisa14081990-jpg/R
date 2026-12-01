@@ -11,15 +11,17 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px 16px 32px}
 h1{margin:0 0 4px;font-size:26px}
 .sub{margin:0 0 20px;color:var(--muted);font-size:15px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.pack{background:var(--card);border:2px solid transparent;border-radius:16px;padding:16px 12px;color:var(--text);font:inherit;text-align:center;cursor:pointer;min-height:96px}
-.pack[aria-pressed="true"]{border-color:var(--coin)}
-.pack b{display:block;font-size:22px;color:var(--coin)}
-.pack span{color:var(--muted);font-size:15px}
-label{display:block;margin-bottom:8px;font-size:15px;color:var(--muted)}
-input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--card);background:var(--card);color:var(--text);font:inherit;font-size:17px}
-input:focus{outline:none;border-color:var(--accent)}
-.err{color:#FF9B9B;font-size:14px;min-height:20px;margin:8px 0 16px}
+label.t{display:block;margin:0 0 8px;font-size:15px;color:var(--muted)}
+input[type=text]{width:100%;padding:14px;border-radius:12px;border:2px solid var(--card);background:var(--card);color:var(--text);font:inherit;font-size:18px}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.chip{background:var(--card);border:0;border-radius:999px;padding:10px 16px;color:var(--coin);font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.price{margin:0 0 18px;font-size:15px;color:var(--muted);min-height:22px}
+.price b{color:var(--coin);font-size:20px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.method{background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 8px;color:var(--text);font:inherit;cursor:pointer;min-height:56px}
+.method[aria-pressed="true"]{border-color:var(--coin)}
+.err{color:#FF9B9B;font-size:14px;min-height:20px;margin:8px 0 12px}
 .pay{width:100%;padding:16px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:inherit;font-size:18px;font-weight:700;cursor:pointer;min-height:52px}
 .pay:disabled{opacity:.5}
 .note{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
@@ -27,61 +29,98 @@ input:focus{outline:none;border-color:var(--accent)}
 </head>
 <body>
 <h1>RubRub</h1>
-<p class="sub">Выбери пакет Robux</p>
+<p class="sub">Сколько Robux нужно?</p>
 
-<div class="grid" id="grid"></div>
+<label class="t" for="amount">Количество Robux (от 100 до 10 000)</label>
+<input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="например, 800" maxlength="5">
+<div class="chips" id="chips"></div>
+<p class="price" id="price"></p>
 
-<label for="nick">Ник в Roblox</label>
-<input id="nick" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="например, Player_123" maxlength="20">
+<label class="t" for="nick">Ник в Roblox</label>
+<input id="nick" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="например, Player_123" maxlength="20">
 <div class="err" id="err" role="alert"></div>
+
+<label class="t">Способ оплаты</label>
+<div class="methods">
+  <button class="method" id="m-stars" aria-pressed="true">⭐ Stars</button>
+  <button class="method" id="m-card" aria-pressed="false">💳 Картой</button>
+</div>
 
 <button class="pay" id="pay" disabled>Оплатить</button>
 <p class="note">Пароль от аккаунта не нужен и не запрашивается.</p>
 
 <script>
-// Цены должны совпадать с PACKS в bot.py (бот всё равно проверяет их сам).
-const PACKS = [
-  {id:"r400",  robux:400,  stars:100},
-  {id:"r800",  robux:800,  stars:190},
-  {id:"r1700", robux:1700, stars:390},
-  {id:"r4500", robux:4500, stars:990},
-];
+// Цены должны совпадать с bot.py (бот всё равно пересчитывает сам).
+const STARS_PER_ROBUX = 0.25;
+const RUB_PER_ROBUX = 0.90;
+const MIN = 100, MAX = 10000;
+const QUICK = [400, 800, 1700, 4500];
+
 const tg = window.Telegram.WebApp;
 tg.ready(); tg.expand();
 
-let selected = null;
-const grid = document.getElementById("grid");
+let method = "stars";
+const amount = document.getElementById("amount");
 const nick = document.getElementById("nick");
 const pay = document.getElementById("pay");
 const err = document.getElementById("err");
+const price = document.getElementById("price");
+const chips = document.getElementById("chips");
 
-PACKS.forEach(p => {
+QUICK.forEach(n => {
   const b = document.createElement("button");
-  b.className = "pack";
-  b.setAttribute("aria-pressed", "false");
-  b.innerHTML = `<b>${p.robux.toLocaleString("ru-RU")}</b><span>${p.stars} ⭐</span>`;
-  b.onclick = () => {
-    selected = p;
-    grid.querySelectorAll(".pack").forEach(x => x.setAttribute("aria-pressed", "false"));
-    b.setAttribute("aria-pressed", "true");
-    update();
-  };
-  grid.appendChild(b);
+  b.className = "chip";
+  b.textContent = n.toLocaleString("ru-RU");
+  b.onclick = () => { amount.value = n; update(); };
+  chips.appendChild(b);
 });
 
-const NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
-function update(){
-  const v = nick.value.trim();
-  const ok = NICK_RE.test(v);
-  err.textContent = v && !ok ? "Ник: 3–20 символов, латиница, цифры и _" : "";
-  pay.disabled = !(selected && ok);
-  pay.textContent = selected ? `Оплатить ${selected.stars} ⭐` : "Оплатить";
+function setMethod(m){
+  method = m;
+  document.getElementById("m-stars").setAttribute("aria-pressed", m === "stars");
+  document.getElementById("m-card").setAttribute("aria-pressed", m === "card");
+  update();
 }
+document.getElementById("m-stars").onclick = () => setMethod("stars");
+document.getElementById("m-card").onclick = () => setMethod("card");
+
+amount.addEventListener("input", () => {
+  amount.value = amount.value.replace(/\D/g, "");
+  update();
+});
 nick.addEventListener("input", update);
 
+const NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
+
+function cost(n){
+  return method === "stars"
+    ? `${Math.max(1, Math.ceil(n * STARS_PER_ROBUX))} ⭐`
+    : `${(Math.round(n * RUB_PER_ROBUX * 100) / 100).toFixed(2)} ₽`;
+}
+
+function update(){
+  const n = parseInt(amount.value, 10);
+  const nOk = Number.isInteger(n) && n >= MIN && n <= MAX;
+  const v = nick.value.trim();
+  const kOk = NICK_RE.test(v);
+
+  if (amount.value && !nOk) err.textContent = `Количество: от ${MIN} до ${MAX.toLocaleString("ru-RU")}`;
+  else if (v && !kOk) err.textContent = "Ник: 3–20 символов, латиница, цифры и _";
+  else err.textContent = "";
+
+  price.innerHTML = nOk ? `К оплате: <b>${cost(n)}</b>` : "";
+  pay.disabled = !(nOk && kOk);
+  pay.textContent = nOk ? `Оплатить ${cost(n)}` : "Оплатить";
+}
+
 pay.onclick = () => {
-  tg.sendData(JSON.stringify({pack: selected.id, nick: nick.value.trim()}));
+  tg.sendData(JSON.stringify({
+    robux: parseInt(amount.value, 10),
+    nick: nick.value.trim(),
+    method
+  }));
 };
+update();
 </script>
 </body>
 </html>
