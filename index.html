@@ -5,77 +5,149 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RubRub</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap">
 <style>
-:root{--bg:#14173A;--card:#1E2250;--coin:#FFC531;--accent:#6BFF8A;--text:#fff;--muted:#B6B9DD}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px 16px 32px}
-h1{margin:0 0 4px;font-size:26px}
-.sub{margin:0 0 20px;color:var(--muted);font-size:15px}
+:root{--ink:#14173A;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--text:#fff;--muted:#D6D8FF;--gold:#FFC531;--mint:#6BFF8A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#1B1650}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Rubik,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:linear-gradient(165deg,#3A1C8F 0%,#1F2F9C 45%,#0B6AA8 100%) fixed;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(36px,env(safe-area-inset-bottom));overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;z-index:0;pointer-events:none;animation:float 14s ease-in-out infinite}
+.o1{width:260px;height:260px;background:#FF4FA3;top:-60px;left:-80px}
+.o2{width:240px;height:240px;background:#18E0C8;bottom:10%;right:-90px;animation-delay:-5s}
+.o3{width:200px;height:200px;background:#FFC531;top:42%;left:-100px;animation-delay:-9s;opacity:.35}
+@keyframes float{50%{transform:translate(30px,-40px) scale(1.12)}}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto}
+
+.hero{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.hero svg{width:76px;height:76px;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.hero h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.5px;
+  background:linear-gradient(90deg,#FFE27A,#FF9ED2,#9FE9FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:2px 0 0;color:var(--muted);font-size:15px}
+
+h3{margin:22px 0 10px;font-size:17px;font-weight:700}
+.card{background:var(--glass);border:1px solid var(--glass2);border-radius:20px;padding:14px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.who{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:15px;color:var(--muted)}
+.who b{color:var(--text);font-size:17px}
+.who i{font-style:normal;font-size:22px}
+
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pack{position:relative;border:0;border-radius:22px;padding:16px 12px 14px;color:var(--fg,#fff);font:inherit;text-align:left;cursor:pointer;
+  background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 22px rgba(0,0,0,.28);min-height:104px;
+  transition:transform .18s,box-shadow .18s}
+.pack:active{transform:scale(.96)}
+.pack b{display:block;font-size:30px;font-weight:800;line-height:1}
+.pack small{display:block;font-size:13px;opacity:.85;margin-top:2px}
+.pack span{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:99px;background:rgba(0,0,0,.22);font-size:15px;font-weight:700;color:#fff}
+.pack[aria-pressed="true"]{transform:scale(1.04);box-shadow:0 0 0 3px #fff,0 12px 26px rgba(0,0,0,.35)}
+.pack[aria-pressed="true"]::after{content:"✓";position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--ink);font-weight:800;display:grid;place-items:center}
+
 label.t{display:block;margin:0 0 8px;font-size:15px;color:var(--muted)}
-input[type=text]{width:100%;padding:14px;border-radius:12px;border:2px solid var(--card);background:var(--card);color:var(--text);font:inherit;font-size:18px}
-input[type=text]:focus{outline:none;border-color:var(--accent)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
-.chip{background:var(--card);border:0;border-radius:999px;padding:10px 16px;color:var(--coin);font:inherit;font-weight:600;cursor:pointer;min-height:44px}
-.price{margin:0 0 18px;font-size:15px;color:var(--muted);min-height:22px}
-.price b{color:var(--coin);font-size:20px}
-.who{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:15px;color:var(--muted)}
-.who b{color:var(--text)}
-.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
-.method{background:var(--card);border:2px solid transparent;border-radius:14px;padding:12px 4px;color:var(--text);font:inherit;font-size:15px;cursor:pointer;min-height:60px}
-.method[aria-pressed="true"]{border-color:var(--coin)}
-.method:disabled{opacity:.55;cursor:not-allowed}
-.method small{color:var(--muted);font-size:12px}
-.err{color:#FF9B9B;font-size:14px;min-height:20px;margin:8px 0 12px}
-.pay{width:100%;padding:16px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:inherit;font-size:18px;font-weight:700;cursor:pointer;min-height:52px}
-.pay:disabled{opacity:.5}
-.note{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
+input[type=text]{width:100%;padding:15px 16px;border-radius:16px;border:2px solid var(--glass2);background:rgba(10,12,50,.45);color:#fff;font:inherit;font-size:20px;font-weight:700}
+input[type=text]::placeholder{color:rgba(255,255,255,.45);font-weight:500}
+input[type=text]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,197,49,.25)}
+.price{margin:12px 0 0;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:16px;font-size:16px;color:var(--muted)}
+.price b{color:var(--gold);font-size:24px;margin-left:8px}
+.err{color:#FFB3C1;font-size:14px;min-height:20px;margin:8px 2px 0}
+
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.method{position:relative;border:0;border-radius:20px;padding:14px 10px;color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;min-height:84px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 18px rgba(0,0,0,.25);transition:transform .18s}
+.method em{font-style:normal;font-size:26px;line-height:1}
+.method small{font-size:12px;font-weight:500;opacity:.9}
+.method:active{transform:scale(.96)}
+.method[aria-pressed="true"]{box-shadow:0 0 0 3px #fff,0 10px 22px rgba(0,0,0,.35);transform:scale(1.03)}
+.method:disabled{filter:grayscale(.85);opacity:.55;cursor:not-allowed;transform:none}
+.m-stars{--a:#FFB800;--b:#FF7A00}
+.m-sbp{--a:#1FC8A5;--b:#2B6BFF}
+.m-crypto{--a:#9B5CFF;--b:#FF4FA3}
+.m-card{--a:#6B7280;--b:#4B5563}
+
+.pay{position:relative;overflow:hidden;width:100%;margin-top:22px;padding:18px;border:0;border-radius:99px;font:inherit;font-size:20px;font-weight:800;color:var(--ink);cursor:pointer;min-height:58px;
+  background:linear-gradient(90deg,#6BFF8A,#18E0C8,#6BC8FF);box-shadow:0 12px 26px rgba(24,224,200,.4)}
+.pay::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+.pay:disabled{opacity:.5;box-shadow:none}
+.pay:disabled::after{display:none}
+.pay:not(:disabled):active{transform:scale(.98)}
+.note{margin:14px 0 0;text-align:center;color:var(--muted);font-size:13px}
 .hidden{display:none}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>RubRub</h1>
-<p class="sub" id="hello"></p>
+<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+<main>
+  <header class="hero">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="162" r="132" fill="#E09A00"/><circle cx="150" cy="150" r="132" fill="#FFC531"/>
+      <circle cx="150" cy="150" r="104" fill="none" stroke="#E09A00" stroke-width="8"/>
+      <text x="150" y="198" text-anchor="middle" font-family="Rubik,Arial,sans-serif" font-weight="800" font-size="150" fill="#14173A">R</text>
+      <path d="M258 36 L266 62 L292 70 L266 78 L258 104 L250 78 L224 70 L250 62 Z" fill="#6BFF8A"/>
+      <path d="M36 214 L41 230 L57 235 L41 240 L36 256 L31 240 L15 235 L31 230 Z" fill="#FF9ED2"/>
+    </svg>
+    <div><h1>RubRub</h1><p id="hello"></p></div>
+  </header>
 
-<!-- Регистрация / смена ника -->
-<section id="reg" class="hidden">
-  <label class="t" for="regnick">Ник в Roblox</label>
-  <input id="regnick" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="например, Player_123" maxlength="20">
-  <div class="err" id="regerr" role="alert"></div>
-  <button class="pay" id="regbtn" disabled>Сохранить</button>
-  <p class="note">Аккаунт привязан к твоему Telegram. Пароль не нужен.</p>
-</section>
+  <!-- Регистрация / смена ника -->
+  <section id="reg" class="hidden">
+    <div class="card">
+      <label class="t" for="regnick">Ник в Roblox</label>
+      <input id="regnick" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="например, Player_123" maxlength="20">
+      <div class="err" id="regerr" role="alert"></div>
+    </div>
+    <button class="pay" id="regbtn" disabled>Сохранить</button>
+    <p class="note">Аккаунт привязан к твоему Telegram. Пароль не нужен.</p>
+  </section>
 
-<!-- Покупка -->
-<section id="buy" class="hidden">
-  <div class="who">Аккаунт: <b id="whonick"></b></div>
+  <!-- Покупка -->
+  <section id="buy" class="hidden">
+    <div class="card who"><i>🎮</i><span>Аккаунт:</span> <b id="whonick"></b></div>
 
-  <label class="t" for="amount">Количество Robux (от 100 до 10 000)</label>
-  <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="например, 800" maxlength="5">
-  <div class="chips" id="chips"></div>
-  <p class="price" id="price"></p>
-  <div class="err" id="err" role="alert"></div>
+    <h3>Быстрый выбор</h3>
+    <div class="packs" id="packs"></div>
 
-  <label class="t">Способ оплаты</label>
-  <div class="methods">
-    <button class="method" id="m-stars" aria-pressed="true">⭐ Stars</button>
-    <button class="method" id="m-crypto" aria-pressed="false">₿ Крипто</button>
-    <button class="method" id="m-card" aria-pressed="false" disabled>💳 Картой<br><small>скоро будет</small></button>
-  </div>
+    <h3>Или своё количество</h3>
+    <div class="card">
+      <label class="t" for="amount">От 100 до 10 000 Robux</label>
+      <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="например, 800" maxlength="5">
+      <div class="price" id="price"></div>
+      <div class="err" id="err" role="alert"></div>
+    </div>
 
-  <button class="pay" id="pay" disabled>Оплатить</button>
-  <p class="note">Пароль от аккаунта Roblox не нужен и не запрашивается.</p>
-</section>
+    <h3>Способ оплаты</h3>
+    <div class="methods">
+      <button class="method m-stars" id="m-stars" aria-pressed="true"><em>⭐</em>Stars</button>
+      <button class="method m-sbp" id="m-sbp" aria-pressed="false"><em>⚡</em>СБП<small>перевод по номеру</small></button>
+      <button class="method m-crypto" id="m-crypto" aria-pressed="false"><em>💎</em>Крипто<small>CryptoBot</small></button>
+      <button class="method m-card" id="m-card" aria-pressed="false" disabled><em>💳</em>Картой<small>скоро будет</small></button>
+    </div>
+
+    <button class="pay" id="pay" disabled>Выбери количество</button>
+    <p class="note">Пароль от аккаунта Roblox не нужен и не запрашивается.</p>
+  </section>
+</main>
 
 <script>
 // Цены должны совпадать с bot.py (бот всё равно пересчитывает сам).
 const STARS_PER_ROBUX = 0.25;
 const RUB_PER_ROBUX = 0.90;
 const MIN = 100, MAX = 10000;
-const QUICK = [400, 800, 1700, 4500];
+const PACKS = [
+  {n: 400,  a: "#FF6B6B", b: "#FFB347", fg: "#14173A"},
+  {n: 800,  a: "#6BFF8A", b: "#00C2A8", fg: "#14173A"},
+  {n: 1700, a: "#7B61FF", b: "#C86BFF", fg: "#FFFFFF"},
+  {n: 4500, a: "#FFC531", b: "#FF8A00", fg: "#14173A"},
+];
 const NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
 
 const tg = window.Telegram.WebApp;
 tg.ready(); tg.expand();
+try { tg.setHeaderColor("#3A1C8F"); tg.setBackgroundColor("#1B1650"); } catch (e) {}
 
 const q = new URLSearchParams(location.search);
 const mode = q.get("mode") === "register" ? "register" : "buy";
@@ -87,14 +159,11 @@ const $ = id => document.getElementById(id);
 /* ---------- Регистрация ---------- */
 function initRegister(){
   $("reg").classList.remove("hidden");
-  $("hello").textContent = accNick
-    ? `${name ? name + ", с" : "С"}мени ник в Roblox`
-    : `${name ? "Привет, " + name + "! " : ""}Создай аккаунт`;
+  $("hello").textContent = accNick ? "Смени ник в Roblox" : `${name ? "Привет, " + name + "! " : ""}Создай аккаунт`;
   const inp = $("regnick");
   inp.value = accNick;
   const upd = () => {
-    const v = inp.value.trim();
-    const ok = NICK_RE.test(v);
+    const v = inp.value.trim(), ok = NICK_RE.test(v);
     $("regerr").textContent = v && !ok ? "Ник: 3–20 символов, латиница, цифры и _" : "";
     $("regbtn").disabled = !ok;
   };
@@ -105,51 +174,56 @@ function initRegister(){
 
 /* ---------- Покупка ---------- */
 function initBuy(){
-  $("buy").classList.remove("hidden");
   if (!NICK_RE.test(accNick)){
-    $("buy").classList.add("hidden");
     $("hello").textContent = "Сначала зарегистрируйся: закрой окно и нажми «📝 Регистрация» в боте (или /start).";
     return;
   }
+  $("buy").classList.remove("hidden");
   $("hello").textContent = `${name ? "Привет, " + name + "! " : ""}Сколько Robux нужно?`;
   $("whonick").textContent = accNick;
 
   let method = "stars";
   const amount = $("amount"), pay = $("pay"), err = $("err"), price = $("price");
+  const cards = [];
 
-  QUICK.forEach(n => {
+  function cost(n, m = method){
+    return m === "stars"
+      ? `${Math.max(1, Math.ceil(n * STARS_PER_ROBUX))} ⭐`
+      : `${(Math.round(n * RUB_PER_ROBUX * 100) / 100).toFixed(2)} ₽`;
+  }
+
+  PACKS.forEach(p => {
     const b = document.createElement("button");
-    b.className = "chip";
-    b.textContent = n.toLocaleString("ru-RU");
-    b.onclick = () => { amount.value = n; update(); };
-    $("chips").appendChild(b);
+    b.className = "pack";
+    b.style.cssText = `--a:${p.a};--b:${p.b};--fg:${p.fg}`;
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<b>${p.n.toLocaleString("ru-RU")}</b><small>Robux</small><span></span>`;
+    b.onclick = () => { amount.value = p.n; update(); if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); };
+    $("packs").appendChild(b); cards.push([b, p.n]);
   });
 
-  function cost(n){
-    if (method === "stars") return `${Math.max(1, Math.ceil(n * STARS_PER_ROBUX))} ⭐`;
-    return `${(Math.round(n * RUB_PER_ROBUX * 100) / 100).toFixed(2)} ₽`;
-  }
   function update(){
     const n = parseInt(amount.value, 10);
     const ok = Number.isInteger(n) && n >= MIN && n <= MAX;
     err.textContent = amount.value && !ok ? `Количество: от ${MIN} до ${MAX.toLocaleString("ru-RU")}` : "";
-    price.innerHTML = ok ? `К оплате: <b>${cost(n)}</b>` : "";
+    cards.forEach(([b, v]) => {
+      b.setAttribute("aria-pressed", ok && n === v ? "true" : "false");
+      b.querySelector("span").textContent = cost(v);
+    });
+    price.innerHTML = ok ? `К оплате:<b>${cost(n)}</b>` : "Выбери пакет или введи число";
     pay.disabled = !ok;
-    pay.textContent = ok ? `Оплатить ${cost(n)}` : "Оплатить";
+    pay.textContent = ok ? `Оплатить ${cost(n)}` : "Выбери количество";
   }
-  amount.addEventListener("input", () => { amount.value = amount.value.replace(/\D/g, ""); update(); });
-  const mS = $("m-stars"), mC = $("m-crypto");
-  function setM(m){
+
+  const mBtns = {stars: $("m-stars"), sbp: $("m-sbp"), crypto: $("m-crypto")};
+  Object.entries(mBtns).forEach(([m, btn]) => btn.onclick = () => {
     method = m;
-    mS.setAttribute("aria-pressed", m === "stars");
-    mC.setAttribute("aria-pressed", m === "crypto");
+    Object.entries(mBtns).forEach(([k, b]) => b.setAttribute("aria-pressed", k === m ? "true" : "false"));
     update();
-  }
-  mS.onclick = () => setM("stars");
-  mC.onclick = () => setM("crypto");
-  pay.onclick = () => tg.sendData(JSON.stringify({
-    action: "order", robux: parseInt(amount.value, 10), method
-  }));
+  });
+
+  amount.addEventListener("input", () => { amount.value = amount.value.replace(/\D/g, ""); update(); });
+  pay.onclick = () => tg.sendData(JSON.stringify({action: "order", robux: parseInt(amount.value, 10), method}));
   update();
 }
 
