@@ -20,8 +20,8 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 .price b{color:var(--coin);font-size:20px}
 .who{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:15px;color:var(--muted)}
 .who b{color:var(--text)}
-.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
-.method{background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 8px;color:var(--text);font:inherit;cursor:pointer;min-height:56px}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.method{background:var(--card);border:2px solid transparent;border-radius:14px;padding:12px 4px;color:var(--text);font:inherit;font-size:15px;cursor:pointer;min-height:60px}
 .method[aria-pressed="true"]{border-color:var(--coin)}
 .method:disabled{opacity:.55;cursor:not-allowed}
 .method small{color:var(--muted);font-size:12px}
@@ -58,6 +58,7 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
   <label class="t">Способ оплаты</label>
   <div class="methods">
     <button class="method" id="m-stars" aria-pressed="true">⭐ Stars</button>
+    <button class="method" id="m-crypto" aria-pressed="false">₿ Крипто</button>
     <button class="method" id="m-card" aria-pressed="false" disabled>💳 Картой<br><small>скоро будет</small></button>
   </div>
 
@@ -125,9 +126,8 @@ function initBuy(){
   });
 
   function cost(n){
-    return method === "stars"
-      ? `${Math.max(1, Math.ceil(n * STARS_PER_ROBUX))} ⭐`
-      : `${(Math.round(n * RUB_PER_ROBUX * 100) / 100).toFixed(2)} ₽`;
+    if (method === "stars") return `${Math.max(1, Math.ceil(n * STARS_PER_ROBUX))} ⭐`;
+    return `${(Math.round(n * RUB_PER_ROBUX * 100) / 100).toFixed(2)} ₽`;
   }
   function update(){
     const n = parseInt(amount.value, 10);
@@ -138,6 +138,15 @@ function initBuy(){
     pay.textContent = ok ? `Оплатить ${cost(n)}` : "Оплатить";
   }
   amount.addEventListener("input", () => { amount.value = amount.value.replace(/\D/g, ""); update(); });
+  const mS = $("m-stars"), mC = $("m-crypto");
+  function setM(m){
+    method = m;
+    mS.setAttribute("aria-pressed", m === "stars");
+    mC.setAttribute("aria-pressed", m === "crypto");
+    update();
+  }
+  mS.onclick = () => setM("stars");
+  mC.onclick = () => setM("crypto");
   pay.onclick = () => tg.sendData(JSON.stringify({
     action: "order", robux: parseInt(amount.value, 10), method
   }));
