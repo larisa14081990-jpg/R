@@ -119,6 +119,12 @@ input[type=text]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4p
       <div class="err" id="err" role="alert"></div>
     </div>
 
+    <h3>Промокод</h3>
+    <div class="card">
+      <input id="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Если есть" maxlength="20">
+      <p class="note" style="margin:8px 0 0;text-align:left">Скидка применится в счёте на оплату.</p>
+    </div>
+
     <h3>Способ оплаты</h3>
     <div class="methods">
       <button class="method m-stars" id="m-stars" aria-pressed="true"><em>⭐</em>Stars</button>
@@ -128,6 +134,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4p
     </div>
 
     <button class="pay" id="pay" disabled>Выбери количество</button>
+    <p class="note">⏳ Перевод Robux на аккаунт может занять до 10 дней.</p>
     <p class="note">Пароль от аккаунта Roblox не нужен и не запрашивается.</p>
   </section>
 </main>
@@ -223,7 +230,7 @@ function initBuy(){
   });
 
   amount.addEventListener("input", () => { amount.value = amount.value.replace(/\D/g, ""); update(); });
-  pay.onclick = () => tg.sendData(JSON.stringify({action: "order", robux: parseInt(amount.value, 10), method}));
+  pay.onclick = () => tg.sendData(JSON.stringify({action: "order", robux: parseInt(amount.value, 10), method, promo: $("promo").value.trim()}));
   update();
 }
 
