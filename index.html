@@ -134,6 +134,7 @@ input[type=text]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4p
     </div>
 
     <button class="pay" id="pay" disabled>Выбери количество</button>
+    <p class="note">💼 В цену включена комиссия сервиса 13%.</p>
     <p class="note">⏳ Перевод Robux на аккаунт может занять до 10 дней.</p>
     <p class="note">Пароль от аккаунта Roblox не нужен и не запрашивается.</p>
   </section>
@@ -141,8 +142,9 @@ input[type=text]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4p
 
 <script>
 // Цены должны совпадать с bot.py (бот всё равно пересчитывает сам).
-const STARS_PER_ROBUX = 0.25;
-const RUB_PER_ROBUX = 0.90;
+const COMMISSION = 13;   // комиссия сервиса, % (та же цифра в bot.py)
+const STARS_PER_ROBUX = 0.25 * (1 + COMMISSION / 100);
+const RUB_PER_ROBUX = 0.90 * (1 + COMMISSION / 100);
 const MIN = 100, MAX = 10000;
 const PACKS = [
   {n: 400,  a: "#FF6B6B", b: "#FFB347", fg: "#14173A"},
@@ -195,7 +197,7 @@ function initBuy(){
 
   function cost(n, m = method){
     return m === "stars"
-      ? `${Math.max(1, Math.ceil(n * STARS_PER_ROBUX))} ⭐`
+      ? `${Math.max(1, Math.ceil(Math.round(n * STARS_PER_ROBUX * 1e6) / 1e6))} ⭐`
       : `${(Math.round(n * RUB_PER_ROBUX * 100) / 100).toFixed(2)} ₽`;
   }
 
